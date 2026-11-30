@@ -849,7 +849,6 @@
     return Array.isArray(data) ? data : [];
   }
 
-  // Combina el padrón oficial + graduandos ya registrados sin duplicar por prefijo Dr./Dra.
   function getAllGraduates() {
     const roster = getRoster().filter(p => !isFamiliarPerson(p));
     const gradRecords = getRecords().filter(r => !isFamiliarPerson(r));
@@ -1530,7 +1529,6 @@
     if (wasEditing) {
       idx = records.findIndex(r => r.id === state.editingId);
     } else if (!isFam) {
-      // Un graduando sí actualiza su propia ficha si ya existía
       idx = records.findIndex(r =>
         !isFamiliarPerson(r) && (
           (record.cedula && String(r.cedula).trim() === record.cedula) ||
@@ -1539,13 +1537,11 @@
       );
       if (idx >= 0) record.isEdit = true;
     }
-    // Si es Familiar nuevo (wasEditing === false), idx queda en -1 y se agrega como tarjeta nueva sin pisar otros familiares
 
     if (idx >= 0) records[idx] = record;
     else records.unshift(record);
     localStorage.setItem(KEYS.RECORDS, JSON.stringify(records));
 
-    // Si es Graduando nuevo, agregarlo también al padrón local
     if (!isFam) {
       const roster = getRoster();
       const rIdx = roster.findIndex(p =>
@@ -1672,7 +1668,6 @@
           clinica: normalizeClinicLabel(r.clinica || '')
         }));
 
-        // Conservar en pantalla cualquier registro local que aún esté en cola pendiente de subir
         const merged = [...pendingQueue];
         serverRecords.forEach(sr => {
           const dupInPending = pendingQueue.some(pq =>
@@ -1793,7 +1788,6 @@
       return;
     }
 
-    // 1. Eliminar localmente de RECORDS y de QUEUE (si estaba pendiente)
     records.splice(idx, 1);
     localStorage.setItem(KEYS.RECORDS, JSON.stringify(records));
 
@@ -1803,7 +1797,6 @@
     renderHistoryList();
     updateHeaderStatus();
 
-    // 2. Enviar orden de borrado a Google Sheets
     const cfg = getCfg();
     if (cfg.apiUrl && navigator.onLine) {
       try {
