@@ -15,6 +15,7 @@
       --primary: #0f172a;
       --accent: #2563eb;
       --accent-soft: #dbeafe;
+      --accent-dark: #1e3a8a;
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
@@ -24,6 +25,12 @@
       --warn-soft: #fef3c7;
       --danger: #dc2626;
       --radius: 12px;
+    }
+
+    body.mode-familiar {
+      --accent: #7c3aed;
+      --accent-soft: #ede9fe;
+      --accent-dark: #4c1d95;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,7 +45,7 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 35;
       background: var(--primary);
       color: #fff;
       padding: 12px 16px;
@@ -78,6 +85,90 @@
       display: grid;
       place-items: center;
     }
+
+    /* Barra de cambio de módulo (Graduandos vs Familiares) */
+    .module-bar {
+      position: sticky;
+      top: 60px;
+      z-index: 30;
+      background: #e2e8f0;
+      padding: 8px 12px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .module-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mod-tab {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .mod-tab .mod-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+    }
+    .mod-tab.active-grad {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1e3a8a;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.18);
+    }
+    .mod-tab.active-grad .mod-pill {
+      background: #2563eb;
+      color: #fff;
+    }
+    .mod-tab.active-fam {
+      border-color: #7c3aed;
+      background: #f5f3ff;
+      color: #4c1d95;
+      box-shadow: 0 1px 4px rgba(124, 58, 237, 0.18);
+    }
+    .mod-tab.active-fam .mod-pill {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    .mode-banner {
+      max-width: 680px;
+      margin: 10px auto 0;
+      padding: 0 12px;
+    }
+    .mode-banner-box {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    body.mode-familiar .mode-banner-box {
+      border-color: rgba(124, 58, 237, 0.3);
+    }
+
+    .hidden { display: none !important; }
 
     main { max-width: 680px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 
@@ -207,7 +298,7 @@
       font-style: italic;
       font-weight: 700;
       font-size: 16px;
-      color: #1e3a8a;
+      color: var(--accent-dark);
       word-break: break-word;
     }
     .char-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
@@ -215,6 +306,7 @@
     .seg-group { display: grid; gap: 6px; margin-bottom: 10px; }
     .seg-2 { grid-template-columns: repeat(2, 1fr); }
     .seg-3 { grid-template-columns: repeat(3, 1fr); }
+    .seg-6 { grid-template-columns: repeat(3, 1fr); }
     .seg-7 { grid-template-columns: repeat(7, 1fr); }
     .seg-btn {
       padding: 11px 4px;
@@ -222,7 +314,7 @@
       background: #fff;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       color: #334155;
       cursor: pointer;
       text-align: center;
@@ -275,7 +367,7 @@
 
     .toast {
       position: fixed;
-      top: 66px;
+      top: 118px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
@@ -342,8 +434,8 @@
 
 <header>
   <div class="brand">
-    <h1 id="headerTitle">Tallaje Promo 51 UC <span style="font-size:11px;font-weight:500;color:#94a3b8;">(v5)</span></h1>
-    <small id="progressText">Medidos: 0 / 500</small>
+    <h1 id="headerTitle">Tallaje Promo 51 UC <span style="font-size:11px;font-weight:500;color:#94a3b8;">(v6)</span></h1>
+    <small id="progressText">Graduandos: 0 / 285</small>
   </div>
   <div class="header-actions">
     <button id="syncBadge" class="badge badge-ok" onclick="syncQueue(true)" title="Tocar para sincronizar">
@@ -354,14 +446,33 @@
   </div>
 </header>
 
+<!-- Selector de Módulo Aislado -->
+<nav class="module-bar" aria-label="Módulos de Tallaje">
+  <div class="module-bar-inner">
+    <button type="button" id="tabGraduandos" class="mod-tab active-grad" onclick="switchModule('Graduando')">
+      🎓 Graduandos <span class="mod-pill" id="tabGradCount">0/285</span>
+    </button>
+    <button type="button" id="tabFamiliares" class="mod-tab" onclick="switchModule('Familiar')">
+      👥 Familiares <span class="mod-pill" id="tabFamCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<div class="mode-banner">
+  <div class="mode-banner-box">
+    <span id="modeBannerText">🎓 Módulo Graduandos — Padrón oficial y clínicas</span>
+    <span id="modeBannerSub" style="font-size:11px; opacity:0.85;">Prefijo Dr./Dra. activo</span>
+  </div>
+</div>
+
 <div id="toast" class="toast">Guardado correctamente</div>
 
 <main>
-  <!-- 1. Filtro por Clínica y Buscador de Padrón -->
-  <section class="card">
+  <!-- 1A. MÓDULO GRADUANDOS: Filtro por Clínica y Buscador Exclusivo -->
+  <section class="card" id="secSearchGraduandos">
     <div class="card-title">
-      <span>1. Clínica y Buscador (Padrón)</span>
-      <span id="rosterCount">0 en lista</span>
+      <span>1. Clínica y Buscador de Graduandos</span>
+      <span id="rosterCount">0 graduandos</span>
     </div>
 
     <div class="field" style="margin-bottom: 8px;">
@@ -372,20 +483,51 @@
 
     <div class="search-wrap">
       <div class="search-row">
-        <input type="text" id="searchInput" placeholder="Buscar por nombre o cédula..." autocomplete="off" />
+        <input type="text" id="searchInput" placeholder="Buscar graduando por nombre o cédula..." autocomplete="off" />
         <button type="button" class="btn-ghost" onclick="resetForm()">+ Nuevo</button>
       </div>
       <div id="searchDropdown" class="dropdown"></div>
     </div>
   </section>
 
-  <!-- 2. Tipo, Clínica, Identificación y Bordado -->
-  <section class="card">
-    <div class="card-title"><span>2. Perfil, Clínica y Bordado</span></div>
+  <!-- 1B. MÓDULO FAMILIARES: Buscador Exclusivo de Familiares (Aislado) -->
+  <section class="card hidden" id="secSearchFamiliares">
+    <div class="card-title">
+      <span>1. Buscador de Familiares Registrados</span>
+      <span id="famRosterCount">0 familiares</span>
+    </div>
 
-    <div class="seg-group seg-2" id="tipoGroup">
-      <button type="button" class="seg-btn active-dark" data-val="Graduando" onclick="selectTipo(this)">🎓 Graduando</button>
-      <button type="button" class="seg-btn" data-val="Familiar" onclick="selectTipo(this)">👥 Familiar</button>
+    <div class="search-wrap">
+      <div class="search-row">
+        <input type="text" id="searchFamInput" placeholder="Buscar familiar ya medido o cargado..." autocomplete="off" />
+        <button type="button" class="btn-ghost" onclick="resetForm()">+ Nuevo Fam.</button>
+      </div>
+      <div id="searchFamDropdown" class="dropdown"></div>
+    </div>
+  </section>
+
+  <!-- 2. Perfil, Clínica/Vínculo, Identificación y Bordado -->
+  <section class="card">
+    <div class="card-title">
+      <span id="card2Title">2. Identificación, Clínica y Bordado (Graduando)</span>
+    </div>
+
+    <!-- Bloque exclusivo de vínculo familiar (solo visible en módulo Familiares) -->
+    <div id="familiarLinkBox" class="hidden" style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:10px; margin-bottom:12px;">
+      <div class="field" style="margin-bottom: 8px;">
+        <label for="graduandoTitular">Graduando al que acompaña (Opcional)</label>
+        <input type="text" id="graduandoTitular" list="graduandosDatalist" placeholder="Escribe o elige el graduando..." oninput="onTitularChange()" />
+        <datalist id="graduandosDatalist"></datalist>
+      </div>
+      <label style="font-size:12px; font-weight:600; color:#4c1d95; display:block; margin-bottom:5px;">Parentesco (Opcional)</label>
+      <div class="seg-group seg-6" id="parentescoGroup" style="margin-bottom:0;">
+        <button type="button" class="seg-btn" data-val="Mamá" onclick="selectParentesco(this)">Mamá</button>
+        <button type="button" class="seg-btn" data-val="Papá" onclick="selectParentesco(this)">Papá</button>
+        <button type="button" class="seg-btn" data-val="Esposo/a" onclick="selectParentesco(this)">Esposo/a</button>
+        <button type="button" class="seg-btn" data-val="Hijo/a" onclick="selectParentesco(this)">Hijo/a</button>
+        <button type="button" class="seg-btn" data-val="Hermano/a" onclick="selectParentesco(this)">Hermano/a</button>
+        <button type="button" class="seg-btn" data-val="Otro" onclick="selectParentesco(this)">Otro</button>
+      </div>
     </div>
 
     <div id="prefijoWrap">
@@ -398,7 +540,7 @@
     </div>
 
     <div class="field" style="margin-bottom: 10px;">
-      <label for="clinica">N° de Clínica (Toca o escribe el número) *</label>
+      <label for="clinica" id="clinicaLabel">N° de Clínica (Toca o escribe el número) *</label>
       <div class="clinic-pills" id="clinicQuickBtns">
         <button type="button" class="clinic-pill" data-c="Clínica 1" onclick="setQuickClinic('Clínica 1')">C1</button>
         <button type="button" class="clinic-pill" data-c="Clínica 2" onclick="setQuickClinic('Clínica 2')">C2</button>
@@ -417,7 +559,7 @@
     </div>
 
     <div class="field" style="margin-bottom: 10px;">
-      <label for="nombreCompleto">Nombre Completo *</label>
+      <label for="nombreCompleto" id="nombreLabel">Nombre Completo del Graduando *</label>
       <input type="text" id="nombreCompleto" placeholder="Ej. Yaldahir Edison Gabriel Gonzalez Guillen" oninput="autoSuggestEmbroidery()" />
     </div>
 
@@ -504,7 +646,7 @@
 </main>
 
 <div class="bottom-bar">
-  <button type="button" class="btn-save" onclick="saveRecord()">✓ Guardar Medida</button>
+  <button type="button" class="btn-save" id="btnSaveMain" onclick="saveRecord()">✓ Guardar Medida (Graduando)</button>
 </div>
 
 <!-- Modal Configuración -->
@@ -542,7 +684,7 @@
 
     <div class="field">
       <label>O pegar listado CSV (Cedula,Nombre,Clinica,Tipo)</label>
-      <textarea id="csvRosterInput" rows="4" placeholder="28123456,Yaldahir Edison Gabriel Gonzalez Guillen,Clínica 1,Graduando&#10;15987654,Maria Perez,Clínica 2,Graduando"></textarea>
+      <textarea id="csvRosterInput" rows="4" placeholder="28123456,Yaldahir Edison Gabriel Gonzalez Guillen,Clínica 1,Graduando&#10;15987654,Maria Perez,Familiar,Familiar"></textarea>
       <button class="btn-ghost" style="padding:10px; margin-top:4px;" onclick="importCsvRoster()">Importar Listado Pegado</button>
     </div>
   </div>
@@ -555,6 +697,13 @@
       <h2>📋 Registros en este Teléfono</h2>
       <button class="btn-ghost" onclick="closeModals()">Cerrar</button>
     </div>
+
+    <div class="seg-group seg-3" id="historyFilterGroup" style="margin-bottom:0;">
+      <button type="button" class="seg-btn active" data-filter="ALL" onclick="setHistoryFilter('ALL', this)">Todos</button>
+      <button type="button" class="seg-btn" data-filter="Graduando" onclick="setHistoryFilter('Graduando', this)">🎓 Graduandos</button>
+      <button type="button" class="seg-btn" data-filter="Familiar" onclick="setHistoryFilter('Familiar', this)">👥 Familiares</button>
+    </div>
+
     <div style="display:flex; gap:8px;">
       <button class="btn-primary" style="flex:1;" onclick="syncQueue(true)">🔄 Sincronizar Pendientes</button>
       <button class="btn-ghost" style="padding:10px 14px;" onclick="exportLocalCsv()">⬇️ Exportar CSV</button>
@@ -576,13 +725,20 @@
   };
 
   let state = {
+    activeModule: 'Graduando', // 'Graduando' | 'Familiar'
     tipo: 'Graduando',
     prefijo: 'Dr.',
+    parentesco: '',
     corte: 'Caballero',
     manga: 'Larga',
     talla: 'M',
-    embroideryTouched: false
+    embroideryTouched: false,
+    historyFilter: 'ALL'
   };
+
+  function isFamiliarPerson(item) {
+    return String(item?.tipo || '').toLowerCase().includes('fam');
+  }
 
   function normalizeClinicLabel(val) {
     const s = String(val || '').trim();
@@ -618,10 +774,12 @@
       return fallback;
     }
   }
+
   const LEGACY_API_URLS = [
     'https://script.google.com/macros/s/AKfycbxlkaDn6ZLwSCs6b90NipEhN_BHyaJjfrfe5TxcUs1uEtk_Vvg8MUk4914lC9wK_8Y8/exec',
     'https://script.google.com/macros/s/AKfycbw6BnhG2Nhec5HSKZleHTs3rrROR1rQVcTTFvRiwc1NzLfdmfFEY5QUkjs_1lGnyOgb/exec'
   ];
+
   function getCfg() {
     const saved = safeParse(KEYS.CFG, {});
     let apiUrl = saved.apiUrl || DEFAULT_API_URL;
@@ -636,6 +794,7 @@
       target: saved.target || 500
     };
   }
+
   function getRoster() {
     const data = safeParse(KEYS.ROSTER, null);
     if (Array.isArray(data) && data.length > 0) {
@@ -644,10 +803,12 @@
     localStorage.setItem(KEYS.ROSTER, JSON.stringify(DEFAULT_ROSTER));
     return DEFAULT_ROSTER.slice();
   }
+
   function getRecords() {
     const data = safeParse(KEYS.RECORDS, []);
     return Array.isArray(data) ? data : [];
   }
+
   function getQueue() {
     const data = safeParse(KEYS.QUEUE, []);
     return Array.isArray(data) ? data : [];
@@ -660,11 +821,58 @@
     setTimeout(() => t.classList.remove('show'), 2400);
   }
 
+  // Cambio aislado entre módulo Graduandos y módulo Familiares
+  function switchModule(mod, skipReset = false) {
+    state.activeModule = mod;
+    state.tipo = mod;
+
+    const isFam = mod === 'Familiar';
+    document.body.classList.toggle('mode-familiar', isFam);
+
+    document.getElementById('tabGraduandos').classList.toggle('active-grad', !isFam);
+    document.getElementById('tabFamiliares').classList.toggle('active-fam', isFam);
+
+    document.getElementById('secSearchGraduandos').classList.toggle('hidden', isFam);
+    document.getElementById('secSearchFamiliares').classList.toggle('hidden', !isFam);
+    document.getElementById('familiarLinkBox').classList.toggle('hidden', !isFam);
+
+    document.getElementById('searchDropdown').classList.remove('open');
+    document.getElementById('searchFamDropdown').classList.remove('open');
+
+    if (isFam) {
+      document.getElementById('modeBannerText').textContent = '👥 Módulo Familiares — Registro apartado del padrón';
+      document.getElementById('modeBannerSub').textContent = 'Sin prefijo por defecto';
+      document.getElementById('card2Title').textContent = '2. Datos del Familiar, Vínculo y Bordado';
+      document.getElementById('clinicaLabel').textContent = 'Grupo / Clínica Asociada *';
+      document.getElementById('clinica').placeholder = 'Familiar o N° Clínica';
+      document.getElementById('nombreLabel').textContent = 'Nombre Completo del Familiar *';
+      document.getElementById('nombreCompleto').placeholder = 'Ej. María Elena Guillén de González';
+      document.getElementById('bordado').placeholder = 'Ej. María Guillén';
+      document.getElementById('btnSaveMain').textContent = '✓ Guardar Medida (Familiar)';
+    } else {
+      document.getElementById('modeBannerText').textContent = '🎓 Módulo Graduandos — Padrón oficial y clínicas';
+      document.getElementById('modeBannerSub').textContent = 'Prefijo Dr./Dra. activo';
+      document.getElementById('card2Title').textContent = '2. Identificación, Clínica y Bordado (Graduando)';
+      document.getElementById('clinicaLabel').textContent = 'N° de Clínica (Toca o escribe el número) *';
+      document.getElementById('clinica').placeholder = 'Ej. 1 o Clínica 1';
+      document.getElementById('nombreLabel').textContent = 'Nombre Completo del Graduando *';
+      document.getElementById('nombreCompleto').placeholder = 'Ej. Yaldahir Edison Gabriel Gonzalez Guillen';
+      document.getElementById('bordado').placeholder = 'Ej. Dr. Yaldahir Gonzalez';
+      document.getElementById('btnSaveMain').textContent = '✓ Guardar Medida (Graduando)';
+    }
+
+    if (!skipReset) {
+      resetForm(false);
+    }
+    updateHeaderStatus();
+  }
+
   function refreshClinicOptions() {
-    const roster = getRoster();
-    const records = getRecords();
+    const roster = getRoster().filter(p => !isFamiliarPerson(p));
+    const records = getRecords().filter(r => !isFamiliarPerson(r));
     const filterSelect = document.getElementById('clinicFilter');
     const datalist = document.getElementById('clinicDatalist');
+    const graduandosDatalist = document.getElementById('graduandosDatalist');
     const currentFilter = filterSelect.value;
 
     const clinicCounts = {};
@@ -697,7 +905,42 @@
 
     if (clinics.includes(currentFilter)) filterSelect.value = currentFilter;
 
-    datalist.innerHTML = clinics.filter(c => c !== 'Sin clínica asignada').map(c => `<option value="${c}">`).join('');
+    datalist.innerHTML = ['Familiar', ...clinics.filter(c => c !== 'Sin clínica asignada' && c !== 'Familiar')]
+      .map(c => `<option value="${c}">`).join('');
+
+    // Alimenta el datalist de Graduandos Titulares para el módulo de Familiares
+    graduandosDatalist.innerHTML = roster
+      .map(g => `<option value="${String(g.nombre || '').replace(/"/g, '&quot;')}">`)
+      .join('');
+  }
+
+  function onTitularChange() {
+    const val = document.getElementById('graduandoTitular').value.trim().toLowerCase();
+    if (!val) return;
+    const grad = getRoster().find(p => !isFamiliarPerson(p) && String(p.nombre || '').toLowerCase().trim() === val);
+    if (grad && grad.clinica) {
+      setQuickClinic(normalizeClinicLabel(grad.clinica));
+    }
+  }
+
+  function selectParentesco(btn) {
+    const val = btn.dataset.val;
+    if (state.parentesco === val) {
+      state.parentesco = '';
+      btn.classList.remove('active');
+    } else {
+      state.parentesco = val;
+      document.querySelectorAll('#parentescoGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === val);
+      });
+    }
+  }
+
+  function setParentescoValue(val) {
+    state.parentesco = val || '';
+    document.querySelectorAll('#parentescoGroup .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === state.parentesco);
+    });
   }
 
   function onClinicFilterChange() {
@@ -711,14 +954,27 @@
   }
 
   function updateHeaderStatus() {
-    const cfg = getCfg();
     const records = getRecords();
     const roster = getRoster();
     const queue = getQueue();
-    const total = roster.length > 0 ? roster.length : (cfg.target || 500);
 
-    document.getElementById('progressText').textContent = `Medidos: ${records.length} / ${total}`;
-    document.getElementById('rosterCount').textContent = `${roster.length} en lista`;
+    const gradRecords = records.filter(r => !isFamiliarPerson(r));
+    const famRecords = records.filter(r => isFamiliarPerson(r));
+    const gradRoster = roster.filter(p => !isFamiliarPerson(p));
+    const famRoster = roster.filter(p => isFamiliarPerson(p));
+
+    const gradTotal = gradRoster.length > 0 ? gradRoster.length : 285;
+
+    document.getElementById('tabGradCount').textContent = `${gradRecords.length}/${gradTotal}`;
+    document.getElementById('tabFamCount').textContent = `${famRecords.length}`;
+    document.getElementById('rosterCount').textContent = `${gradRoster.length} graduandos`;
+    document.getElementById('famRosterCount').textContent = `${famRecords.length} medidos` + (famRoster.length ? ` · ${famRoster.length} en padrón` : '');
+
+    if (state.activeModule === 'Familiar') {
+      document.getElementById('progressText').textContent = `Familiares registrados: ${famRecords.length}`;
+    } else {
+      document.getElementById('progressText').textContent = `Graduandos medidos: ${gradRecords.length} / ${gradTotal}`;
+    }
 
     const badge = document.getElementById('syncBadge');
     if (!navigator.onLine) {
@@ -732,28 +988,6 @@
       badge.textContent = '● Sincronizado';
     }
     refreshClinicOptions();
-  }
-
-  function selectTipo(btn) {
-    const val = btn.dataset.val;
-    setTipoValue(val);
-    if (val === 'Graduando') {
-      if (!state.prefijo) setPrefijoValue('Dr.');
-    } else {
-      setPrefijoValue('');
-      if (!document.getElementById('clinica').value.trim()) {
-        setQuickClinic('Familiar');
-      }
-    }
-    state.embroideryTouched = false;
-    autoSuggestEmbroidery();
-  }
-
-  function setTipoValue(val) {
-    state.tipo = val;
-    document.querySelectorAll('#tipoGroup .seg-btn').forEach(b => {
-      b.classList.toggle('active-dark', b.dataset.val === val);
-    });
   }
 
   function selectPrefijo(btn) {
@@ -869,6 +1103,7 @@
     return warnings;
   }
 
+  // Buscador exclusivo de GRADUANDOS
   const searchInput = document.getElementById('searchInput');
   const dropdown = document.getElementById('searchDropdown');
 
@@ -877,8 +1112,8 @@
     const clinicSel = document.getElementById('clinicFilter').value;
     if (!q && !clinicSel) { dropdown.classList.remove('open'); return; }
 
-    const roster = getRoster();
-    const records = getRecords();
+    const roster = getRoster().filter(p => !isFamiliarPerson(p));
+    const records = getRecords().filter(r => !isFamiliarPerson(r));
     const doneIds = new Set(records.map(r => String(r.cedula).trim()).filter(Boolean));
     const doneNames = new Set(records.map(r => r.nombreCompleto.toLowerCase().trim()));
 
@@ -891,7 +1126,7 @@
     }).slice(0, 35);
 
     if (matches.length === 0) {
-      dropdown.innerHTML = '<div class="dropdown-item"><span>Sin coincidencias en esa clínica. Cambia el filtro arriba o llena los datos abajo.</span></div>';
+      dropdown.innerHTML = '<div class="dropdown-item"><span>Sin graduandos coincidentes en esa clínica.</span></div>';
     } else {
       dropdown.innerHTML = matches.map(p => {
         const isDone = (p.cedula && doneIds.has(String(p.cedula).trim())) || doneNames.has(String(p.nombre).toLowerCase().trim());
@@ -899,7 +1134,7 @@
         return `<div class="dropdown-item" onclick='selectPerson(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
           <div>
             <strong>${p.nombre}</strong>
-            <span>${p.cedula ? 'CI: ' + p.cedula + ' · ' : ''}${cLabel || 'Sin clínica'} ${p.tipo ? '· ' + p.tipo : ''}</span>
+            <span>${p.cedula ? 'CI: ' + p.cedula + ' · ' : ''}${cLabel || 'Sin clínica'}</span>
           </div>
           <span class="pill-status ${isDone ? 'pill-done' : 'pill-pend'}">${isDone ? '✓ Medido' : 'Pendiente'}</span>
         </div>`;
@@ -914,30 +1149,113 @@
     }
   });
 
+  // Buscador exclusivo de FAMILIARES
+  const searchFamInput = document.getElementById('searchFamInput');
+  const famDropdown = document.getElementById('searchFamDropdown');
+
+  searchFamInput.addEventListener('input', () => {
+    const q = searchFamInput.value.trim().toLowerCase();
+    const famRecords = getRecords().filter(r => isFamiliarPerson(r));
+    const famRoster = getRoster().filter(p => isFamiliarPerson(p));
+
+    if (!q && famRecords.length === 0 && famRoster.length === 0) {
+      famDropdown.classList.remove('open');
+      return;
+    }
+
+    const combined = [];
+    const seen = new Set();
+
+    famRecords.forEach(r => {
+      const key = (r.cedula || r.nombreCompleto).toLowerCase().trim();
+      seen.add(key);
+      combined.push({
+        nombre: r.nombreCompleto,
+        cedula: r.cedula || '',
+        clinica: r.clinica || 'Familiar',
+        tipo: 'Familiar',
+        titular: r.graduandoTitular || '',
+        parentesco: r.parentesco || '',
+        done: true
+      });
+    });
+
+    famRoster.forEach(p => {
+      const key = (p.cedula || p.nombre).toLowerCase().trim();
+      if (!seen.has(key)) {
+        combined.push({
+          nombre: p.nombre,
+          cedula: p.cedula || '',
+          clinica: p.clinica || 'Familiar',
+          tipo: 'Familiar',
+          titular: '',
+          parentesco: '',
+          done: false
+        });
+      }
+    });
+
+    const matches = combined.filter(item => {
+      if (!q) return true;
+      return item.nombre.toLowerCase().includes(q) ||
+             item.cedula.toLowerCase().includes(q) ||
+             item.titular.toLowerCase().includes(q);
+    }).slice(0, 35);
+
+    if (matches.length === 0) {
+      famDropdown.innerHTML = '<div class="dropdown-item"><span>Sin familiares previos con ese nombre. Llena los datos abajo para registrarlo.</span></div>';
+    } else {
+      famDropdown.innerHTML = matches.map(p => `
+        <div class="dropdown-item" onclick='selectPerson(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
+          <div>
+            <strong>${p.nombre}</strong>
+            <span>${p.parentesco ? p.parentesco + ' · ' : ''}${p.titular ? 'De: ' + p.titular + ' · ' : ''}${p.clinica}</span>
+          </div>
+          <span class="pill-status ${p.done ? 'pill-done' : 'pill-pend'}">${p.done ? '✓ Medido' : 'Pendiente'}</span>
+        </div>
+      `).join('');
+    }
+    famDropdown.classList.add('open');
+  });
+
+  searchFamInput.addEventListener('focus', () => {
+    if (searchFamInput.value.trim() || getRecords().some(r => isFamiliarPerson(r))) {
+      searchFamInput.dispatchEvent(new Event('input'));
+    }
+  });
+
   document.addEventListener('click', e => {
-    if (!e.target.closest('.search-wrap')) dropdown.classList.remove('open');
+    if (!e.target.closest('.search-wrap')) {
+      dropdown.classList.remove('open');
+      famDropdown.classList.remove('open');
+    }
   });
 
   function selectPerson(p) {
     dropdown.classList.remove('open');
+    famDropdown.classList.remove('open');
     searchInput.value = '';
+    searchFamInput.value = '';
+
+    const isFam = isFamiliarPerson(p) || state.activeModule === 'Familiar';
     const existing = getRecords().find(r =>
-      (p.cedula && String(r.cedula).trim() === String(p.cedula).trim()) ||
-      r.nombreCompleto.toLowerCase().trim() === String(p.nombre).toLowerCase().trim()
+      isFamiliarPerson(r) === isFam && (
+        (p.cedula && String(r.cedula).trim() === String(p.cedula).trim()) ||
+        r.nombreCompleto.toLowerCase().trim() === String(p.nombre).toLowerCase().trim()
+      )
     );
+
     if (existing) {
       loadRecordIntoForm(existing);
       showToast('Registro previo cargado para edición');
     } else {
       resetForm(false);
-      const tipo = p.tipo && p.tipo.toLowerCase().includes('fam') ? 'Familiar' : 'Graduando';
-      setTipoValue(tipo);
-      setPrefijoValue(tipo === 'Graduando' ? 'Dr.' : '');
+      setPrefijoValue(isFam ? '' : 'Dr.');
       document.getElementById('cedula').value = p.cedula || '';
       document.getElementById('nombreCompleto').value = p.nombre || '';
       const filterClinic = document.getElementById('clinicFilter').value;
       const assignedClinic = normalizeClinicLabel(p.clinica || p.area || '') ||
-        (filterClinic && filterClinic !== 'Sin clínica asignada' ? filterClinic : '');
+        (isFam ? 'Familiar' : (filterClinic && filterClinic !== 'Sin clínica asignada' ? filterClinic : ''));
       setQuickClinic(assignedClinic);
       autoSuggestEmbroidery();
       document.getElementById('bordado').focus();
@@ -945,12 +1263,20 @@
   }
 
   function loadRecordIntoForm(r) {
-    setTipoValue(r.tipo || 'Graduando');
-    setPrefijoValue(r.prefijo ?? (r.tipo === 'Familiar' ? '' : 'Dr.'));
-    setQuickClinic(normalizeClinicLabel(r.clinica || r.area || ''));
+    const mod = isFamiliarPerson(r) ? 'Familiar' : 'Graduando';
+    switchModule(mod, true);
+
+    setPrefijoValue(r.prefijo ?? (mod === 'Familiar' ? '' : 'Dr.'));
+    setQuickClinic(normalizeClinicLabel(r.clinica || r.area || (mod === 'Familiar' ? 'Familiar' : '')));
     document.getElementById('cedula').value = r.cedula || '';
     document.getElementById('nombreCompleto').value = r.nombreCompleto || '';
     document.getElementById('bordado').value = r.bordado || '';
+
+    if (mod === 'Familiar') {
+      document.getElementById('graduandoTitular').value = r.graduandoTitular || '';
+      setParentescoValue(r.parentesco || '');
+    }
+
     state.embroideryTouched = true;
     updateEmbroideryPreview();
     setSegValue('corte', r.corte || 'Caballero');
@@ -963,21 +1289,32 @@
   }
 
   function resetForm(notify = true) {
-    const keepClinic = document.getElementById('clinicFilter').value;
-    ['cedula','nombreCompleto','bordado','pecho','cintura','espalda','hombro','largoCamisa','largoManga','puno','obs'].forEach(id => {
+    const isFam = state.activeModule === 'Familiar';
+    const keepClinic = !isFam ? document.getElementById('clinicFilter').value : '';
+
+    ['cedula','nombreCompleto','bordado','pecho','cintura','espalda','hombro','largoCamisa','largoManga','puno','obs','graduandoTitular'].forEach(id => {
       const el = document.getElementById(id);
-      el.value = '';
-      el.classList.remove('warn-input');
+      if (el) {
+        el.value = '';
+        el.classList.remove('warn-input');
+      }
     });
-    setQuickClinic(keepClinic && keepClinic !== 'Sin clínica asignada' ? keepClinic : '');
+
+    setParentescoValue('');
+    if (isFam) {
+      setQuickClinic('Familiar');
+      setPrefijoValue('');
+    } else {
+      setQuickClinic(keepClinic && keepClinic !== 'Sin clínica asignada' ? keepClinic : '');
+      setPrefijoValue('Dr.');
+    }
+
     document.querySelectorAll('.hint').forEach(h => h.textContent = '');
     document.getElementById('alertBox').style.display = 'none';
-    setTipoValue('Graduando');
-    setPrefijoValue('Dr.');
     setSegValue('corte', 'Caballero');
     state.embroideryTouched = false;
     updateEmbroideryPreview();
-    if (notify) showToast('Formulario listo para nueva persona');
+    if (notify) showToast(isFam ? 'Formulario listo para nuevo familiar' : 'Formulario listo para nuevo graduando');
   }
 
   function saveRecord() {
@@ -989,14 +1326,26 @@
       return;
     }
 
+    const isFam = state.activeModule === 'Familiar';
     const warnings = validateMeasures();
     const cfg = getCfg();
-    const clinicaFinal = clinicaRaw || (state.tipo === 'Familiar' ? 'Familiar' : 'General');
+    const clinicaFinal = clinicaRaw || (isFam ? 'Familiar' : 'General');
+
+    const titular = isFam ? document.getElementById('graduandoTitular').value.trim() : '';
+    const parentesco = isFam ? state.parentesco : '';
+    let obsFinal = document.getElementById('obs').value.trim();
+
+    if (isFam && (titular || parentesco)) {
+      const tag = `[${[parentesco, titular ? 'De: ' + titular : ''].filter(Boolean).join(' · ')}]`;
+      if (!obsFinal.includes(tag)) {
+        obsFinal = obsFinal ? `${obsFinal} ${tag}` : tag;
+      }
+    }
 
     const record = {
       cedula: document.getElementById('cedula').value.trim(),
       nombreCompleto,
-      tipo: state.tipo,
+      tipo: isFam ? 'Familiar' : 'Graduando',
       clinica: clinicaFinal,
       prefijo: state.prefijo || '',
       bordado,
@@ -1011,27 +1360,32 @@
       cintura: document.getElementById('cintura').value.trim(),
       hombro: document.getElementById('hombro').value.trim(),
       puno: document.getElementById('puno').value.trim(),
-      obs: document.getElementById('obs').value.trim(),
+      obs: obsFinal,
       alerta: warnings.length > 0 ? 'REVISAR: ' + warnings.join(' | ') : 'OK',
       medidor: cfg.operator || 'Medidor 1',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      graduandoTitular: titular,
+      parentesco: parentesco
     };
 
     const records = getRecords();
     const idx = records.findIndex(r =>
-      (record.cedula && String(r.cedula).trim() === record.cedula) ||
-      r.nombreCompleto.toLowerCase().trim() === record.nombreCompleto.toLowerCase()
+      isFamiliarPerson(r) === isFam && (
+        (record.cedula && String(r.cedula).trim() === record.cedula) ||
+        r.nombreCompleto.toLowerCase().trim() === record.nombreCompleto.toLowerCase()
+      )
     );
     if (idx >= 0) records[idx] = record;
     else records.unshift(record);
     localStorage.setItem(KEYS.RECORDS, JSON.stringify(records));
 
-    // Actualiza la clínica en el padrón local del teléfono si fue asignada o modificada
-    if (clinicaRaw) {
+    if (!isFam && clinicaRaw) {
       const roster = getRoster();
       const rIdx = roster.findIndex(p =>
-        (record.cedula && String(p.cedula).trim() === record.cedula) ||
-        String(p.nombre || '').toLowerCase().trim() === record.nombreCompleto.toLowerCase()
+        !isFamiliarPerson(p) && (
+          (record.cedula && String(p.cedula).trim() === record.cedula) ||
+          String(p.nombre || '').toLowerCase().trim() === record.nombreCompleto.toLowerCase()
+        )
       );
       if (rIdx >= 0) {
         roster[rIdx].clinica = clinicaRaw;
@@ -1045,7 +1399,7 @@
 
     updateHeaderStatus();
     resetForm(false);
-    showToast(`✓ Guardado: ${record.bordado} (${clinicaFinal})`);
+    showToast(`✓ Guardado (${record.tipo}): ${record.bordado}`);
     syncQueue(false);
   }
 
@@ -1144,24 +1498,51 @@
     showToast(`✓ ${parsed.length} personas importadas`);
   }
 
+  function setHistoryFilter(filter, btn) {
+    state.historyFilter = filter;
+    document.querySelectorAll('#historyFilterGroup .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderHistoryList();
+  }
+
   function openHistory() {
-    const records = getRecords();
-    const list = document.getElementById('historyList');
-    if (records.length === 0) {
-      list.innerHTML = '<p style="color:#64748b; font-size:14px;">Aún no hay medidas guardadas en este dispositivo.</p>';
-    } else {
-      list.innerHTML = records.map((r, i) => `
-        <div class="record-item">
-          <div>
-            <strong>${r.bordado} <span style="font-weight:400; font-size:12px; color:#2563eb;">(${r.tipo || 'Graduando'})</span></strong>
-            <small>${r.nombreCompleto} · <b>${r.clinica || ''}</b></small>
-            <small>${r.corte} · Talla <b>${r.talla}</b> · Pecho ${r.pecho || '-'}cm · Cintura ${r.cintura || '-'}cm</small>
-          </div>
-          <button class="btn-ghost" style="padding:8px 10px;" onclick="editFromHistory(${i})">Editar</button>
-        </div>
-      `).join('');
-    }
+    state.historyFilter = state.activeModule;
+    document.querySelectorAll('#historyFilterGroup .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === state.historyFilter);
+    });
+    renderHistoryList();
     document.getElementById('historyModal').classList.add('open');
+  }
+
+  function renderHistoryList() {
+    const allRecords = getRecords();
+    const list = document.getElementById('historyList');
+
+    const indexed = allRecords.map((r, originalIdx) => ({ r, originalIdx }));
+    const filtered = indexed.filter(({ r }) => {
+      if (state.historyFilter === 'Graduando') return !isFamiliarPerson(r);
+      if (state.historyFilter === 'Familiar') return isFamiliarPerson(r);
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      list.innerHTML = '<p style="color:#64748b; font-size:14px;">No hay registros en esta categoría aún.</p>';
+    } else {
+      list.innerHTML = filtered.map(({ r, originalIdx }) => {
+        const isFam = isFamiliarPerson(r);
+        const badgeColor = isFam ? '#7c3aed' : '#2563eb';
+        return `
+          <div class="record-item">
+            <div>
+              <strong>${r.bordado} <span style="font-weight:700; font-size:11.5px; color:${badgeColor};">(${isFam ? 'Familiar' : 'Graduando'})</span></strong>
+              <small>${r.nombreCompleto} · <b>${r.clinica || ''}</b></small>
+              <small>${r.corte} · Talla <b>${r.talla}</b> · Pecho ${r.pecho || '-'}cm · Cintura ${r.cintura || '-'}cm</small>
+            </div>
+            <button class="btn-ghost" style="padding:8px 10px;" onclick="editFromHistory(${originalIdx})">Editar</button>
+          </div>
+        `;
+      }).join('');
+    }
   }
 
   function editFromHistory(idx) {
@@ -1169,7 +1550,7 @@
     if (r) {
       loadRecordIntoForm(r);
       closeModals();
-      showToast('Editando registro');
+      showToast(`Editando ${isFamiliarPerson(r) ? 'familiar' : 'graduando'}`);
     }
   }
 
@@ -1198,7 +1579,7 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  updateHeaderStatus();
+  switchModule('Graduando');
 </script>
 </body>
 </html>
