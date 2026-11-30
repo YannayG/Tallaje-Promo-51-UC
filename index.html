@@ -86,7 +86,6 @@
       place-items: center;
     }
 
-    /* Barra de cambio de módulo (Graduandos vs Familiares) */
     .module-bar {
       position: sticky;
       top: 60px;
@@ -324,11 +323,6 @@
       color: #fff;
       border-color: var(--accent);
     }
-    .seg-btn.active-dark {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
 
     #alertBox {
       display: none;
@@ -434,7 +428,7 @@
 
 <header>
   <div class="brand">
-    <h1 id="headerTitle">Tallaje Promo 51 UC <span style="font-size:11px;font-weight:500;color:#94a3b8;">(v6)</span></h1>
+    <h1 id="headerTitle">Tallaje Promo 51 UC <span style="font-size:11px;font-weight:500;color:#94a3b8;">(v6.2)</span></h1>
     <small id="progressText">Graduandos: 0 / 285</small>
   </div>
   <div class="header-actions">
@@ -446,7 +440,6 @@
   </div>
 </header>
 
-<!-- Selector de Módulo Aislado -->
 <nav class="module-bar" aria-label="Módulos de Tallaje">
   <div class="module-bar-inner">
     <button type="button" id="tabGraduandos" class="mod-tab active-grad" onclick="switchModule('Graduando')">
@@ -468,7 +461,7 @@
 <div id="toast" class="toast">Guardado correctamente</div>
 
 <main>
-  <!-- 1A. MÓDULO GRADUANDOS: Filtro por Clínica y Buscador Exclusivo -->
+  <!-- 1A. MÓDULO GRADUANDOS -->
   <section class="card" id="secSearchGraduandos">
     <div class="card-title">
       <span>1. Clínica y Buscador de Graduandos</span>
@@ -490,7 +483,7 @@
     </div>
   </section>
 
-  <!-- 1B. MÓDULO FAMILIARES: Buscador Exclusivo de Familiares (Aislado) -->
+  <!-- 1B. MÓDULO FAMILIARES -->
   <section class="card hidden" id="secSearchFamiliares">
     <div class="card-title">
       <span>1. Buscador de Familiares Registrados</span>
@@ -512,14 +505,16 @@
       <span id="card2Title">2. Identificación, Clínica y Bordado (Graduando)</span>
     </div>
 
-    <!-- Bloque exclusivo de vínculo familiar (solo visible en módulo Familiares) -->
+    <!-- Bloque exclusivo de vínculo familiar -->
     <div id="familiarLinkBox" class="hidden" style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:10px; padding:10px; margin-bottom:12px;">
       <div class="field" style="margin-bottom: 8px;">
-        <label for="graduandoTitular">Graduando al que acompaña (Opcional)</label>
-        <input type="text" id="graduandoTitular" list="graduandosDatalist" placeholder="Escribe o elige el graduando..." oninput="onTitularChange()" />
+        <label for="graduandoTitular">Graduando al que acompaña (Padrón y ya registrados)</label>
+        <input type="text" id="graduandoTitular" list="graduandosDatalist" placeholder="Escribe nombre o cédula del graduando..." oninput="onTitularChange()" />
         <datalist id="graduandosDatalist"></datalist>
+        <small id="titularStatusHint" style="font-size:11.5px; color:#5b21b6; font-weight:600; display:none; margin-top:2px;"></small>
       </div>
-      <label style="font-size:12px; font-weight:600; color:#4c1d95; display:block; margin-bottom:5px;">Parentesco (Opcional)</label>
+
+      <label style="font-size:12px; font-weight:600; color:#4c1d95; display:block; margin-bottom:5px;">Parentesco</label>
       <div class="seg-group seg-6" id="parentescoGroup" style="margin-bottom:0;">
         <button type="button" class="seg-btn" data-val="Mamá" onclick="selectParentesco(this)">Mamá</button>
         <button type="button" class="seg-btn" data-val="Papá" onclick="selectParentesco(this)">Papá</button>
@@ -527,6 +522,11 @@
         <button type="button" class="seg-btn" data-val="Hijo/a" onclick="selectParentesco(this)">Hijo/a</button>
         <button type="button" class="seg-btn" data-val="Hermano/a" onclick="selectParentesco(this)">Hermano/a</button>
         <button type="button" class="seg-btn" data-val="Otro" onclick="selectParentesco(this)">Otro</button>
+      </div>
+
+      <div class="field hidden" id="parentescoOtroWrap" style="margin-top:8px;">
+        <label for="parentescoOtro" style="color:#4c1d95;">Especificar parentesco *</label>
+        <input type="text" id="parentescoOtro" placeholder="Ej. Tía, Abuela, Suegra, Novio/a, Cuñado..." />
       </div>
     </div>
 
@@ -678,8 +678,8 @@
     <hr style="border:none; border-top:1px solid #e2e8f0; width:100%;" />
 
     <div class="field">
-      <label>Cargar Padrón desde Google Sheets (Pestaña "Padron_App")</label>
-      <button class="btn-ghost" style="padding:11px;" onclick="fetchRosterFromSheets()">⬇️ Descargar Padrón desde Sheets</button>
+      <label>Cargar Padrón + Nuevos Graduandos desde Google Sheets</label>
+      <button class="btn-ghost" style="padding:11px;" onclick="fetchRosterFromSheets()">⬇️ Actualizar Lista desde Sheets</button>
     </div>
 
     <div class="field">
@@ -704,6 +704,8 @@
       <button type="button" class="seg-btn" data-filter="Familiar" onclick="setHistoryFilter('Familiar', this)">👥 Familiares</button>
     </div>
 
+    <input type="text" id="historySearchInput" placeholder="Filtrar registros guardados por nombre, cédula o clínica..." oninput="renderHistoryList()" />
+
     <div style="display:flex; gap:8px;">
       <button class="btn-primary" style="flex:1;" onclick="syncQueue(true)">🔄 Sincronizar Pendientes</button>
       <button class="btn-ghost" style="padding:10px 14px;" onclick="exportLocalCsv()">⬇️ Exportar CSV</button>
@@ -716,6 +718,7 @@
   const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbydcRAacsxVtE4r3xT_LUmKmLWl00Ui4l2hDg2m0ogmr9rWKQW5jbn7q2Iqs3WS9cP6/exec';
   const DEFAULT_ROSTER = [{"cedula":"","nombre":"Dr. Abrahan J. Salazar Arteaga","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Acosta R. Yordenson E","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Adrián A Segovia S","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Adrián J, Romero M","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Alfio S. Requena C.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Angel Luis Pajaro R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Anthony Gil Hermoso","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Anthony J. Brum R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Argenis G. Hernández A.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Arian J. Romero Maneiro","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Armando J. Moya León","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Carlos Arana Sánchez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Carlos E. Mayaudon A","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Carlos Gamez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Carlos J. Gutierrez Ibarra","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Daniel J. Rivas Valladares","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Diego Correa C.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Diego Villamizar","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Diofre Vides Lamar","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Douglas Valecillos","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Dwayne A. Rattia Perdomo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Eduardo Álvarez Villegas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Enrique J. Molina Jaspe","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Esau Abreu","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Franco Fernandez Colella","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Fred W. Oriquin Y.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Freddy A. Castro","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Gabriel A. Aponte M.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Gabriel A. Querales R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Gerardo Sano","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Gil B. Luis A.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Giuseppe A. Ruocco V","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Héctor D. Díaz R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Henderson E. Cardozo M.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Herguin E. Coronel Lopez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Hernández R. Eddy J.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Ivan A. Gonzalez R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Javier Barrios Millán","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Jeferson Castillo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Jesús A. García S.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Jorge Corrales Tesorero","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. José Ali Balza Hernández","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. José Canache","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Jose M. Da Silva R","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. José R. Barroeta Rico","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Juan. A. Larrovere","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Kayber Rodríguez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Kevin A. Pérez J.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Kilmer A. Pulgar Castro","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. La Rosa C. Juan D.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Luis A. Pellicer Nadal","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Luis Urasma Martínez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Marcos D. Leal Gastello","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Mario A. Reggio H","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Miguel A. Pierral G","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Moisés E. Ramírez B.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Nelson M. Rossi F.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Neolian J. Amaiz R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Omar Sevilla García","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Oscar J. Teran Castellano","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Osdennymer F. Luna D.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Raybert Aponte","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Reinaldo J. Hernández P","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Reinaldo Staplenton Rangel","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Ricardo Hernández","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Santi S. Rodríguez J.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Sebastián Hernández Bisogno","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Uriarte V. Enrique A.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Wilker Martínez Lugo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Yahir J. Farfan Ramírez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Yoel Andrés Gil Fajardo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Yosber Mosquera Rivero","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dr. Zadquiel Cartaya González","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Adriluz Díaz Patiño","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Albania L. Montilla Bracho","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Alexandra López","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Alhondra D. Mercado S.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ana F. Pereira Higuera","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ana M. de la T. Azuaje R","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Anaelys M. Quintana Aular","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Anastasia Labombarda Abascal","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Andrea Mariño Uzcátegui","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Andrea V. Albarran M.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Andreina S. Anzolar S.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Andriani J. González V.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ángeles Aldana Miranda","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Angélica L. Braz Barrios","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Angélica Moitalta Sedres","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Angeling M Guerrero D.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Angelis I. Espinoza L","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Angie D. López Castillo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ariadna Figuera","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Arianna S. Martínez G","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Arianna Silva Martínez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Arianna Siso","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ashly Patiño","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Asly Fabiola Díaz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Aura L. Alvarez S.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Aydana I. Malpica M.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ayelen H. López N.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Bárbara C. García Linares","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Bárbara G. Chacon P.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Barbara Jaramillo Aleandri","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Brithany González Rojas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Carenia González Nava","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Carla Betania Herrera","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Carla J. Rivero N.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Carla Rodríguez Cabrera","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Carmen M. Hernandez Diana","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Carmen. Materan Camejo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Carolys Carrillo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Castro Camila","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Catherinne. A. Bueno Lerma","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Chiquinquirá D. Párraga Simoza","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Cianfaglione M.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Claudia C. Páez S.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Cris R. Caicedo Salas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Crisangel A. Deniz S","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Daniela A. Gutiérrez Agelvis","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Daniela A. Ramírez Rincón","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Daniela Díaz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Daniela I. Sánchez C.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Daniela S. Palencia","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Daniela Santana Moreno","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Daniela Vázquez Díaz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Daniexy I. Sánchez C.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Danyellis S. González R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Dariana N. Reyes Rosales","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Dariella Vera","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. De Faria Sara","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Deisy Mijares Pámenes","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Diana V. Souto Contreras","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Díaz H.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Digna M. Martínez P.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Dilianyennys G. Flores S","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Dirlienys Arias V","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Elianis V. Cortez E.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Elke M. Duarte","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Emily Anzola Gambino","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Emily Gabriela Ramírez Díaz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Estefany Quijada Sánchez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Esther Guevara","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Eudinor Contreras E.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Euly Aguilera","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Eyleen Pérez Medina","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Fabiola A. De Stefano López","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Feldbasher Valentina G","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Fernanda Puerta V.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Flavia D. Santaella Díaz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Florgelis Rodriguez González","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Gabriela García Garibeh","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Génesis A. Escalona Malave","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Génesis O. V. García H./","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Georgina C. Contreras E","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Georgina Coronado","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Gesyka del Valle Guzmán Sánchez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ghyrusneth Farias A.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Gianny M. Alvarez M","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Giselle, A. Sánchez, B","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Giuseppina Del V. Cicero V","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Glysmar J. Bermúdez A","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Heismarys. J Guzmán. A","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ihasly M. Robles Ch.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Isabella Del V Nuñez Ramírez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Isabella Rodríguez Linzalata","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Isabella Rojas F","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Isamar A. Vegas G.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ismarliz Rojas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ivanna Figueroa Requena","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jaisi C. Hidalgo Rengifo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Javiany V. Ramírez G.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jeanmary Marchan","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jennifer. A. Rojas Avendaño","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jennyfer A. Machado Siso","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jessica Beatriz Agudelo Tovar","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jhoannett D. Apóstol H","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jiannelys O. Diaz L","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Joeyleen A. Gadeo L","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Johana Aranguren Hernández","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Johanna B. Rodríguez M.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jorgelys Calvo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Joselyn Leal Alvarado","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Jossymar Suárez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Julianys A Alvarez B","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Karen D. Cujilema G.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Karen P. Quintana Maita","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Karleny Molina Sanchéz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Keity Herazo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Kely A. Castellano Rojas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Kely Teresa Fernández Feo Guardia","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Kimberlin Abogado","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Leorianny J. Pérez García","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Leymar Fernández Zapata","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Linda Ruiz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Lioana Riveras Garcia","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Lizzie Y. Arévalo Suárez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Lorena Natera Guzmán","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Lozada. M. Julie S.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Luisafernanda K. López E.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Luisiana Del Valle Hernández","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Luisiany M. Guevara Arteaga","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. M. Verónica Requena Armas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. MaJo Montoya Blanco","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Marcela V. Fernández R","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María A. Camacaro C.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María A. Parra Hernández","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María A. Rodríguez V.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María C. Marcantonio Garrido","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María Daniela González","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María David Infante","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María De Los A. Loyo C.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María Del R. Bianco Blanco","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María G. Romero R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María I. Nieto Alvarado","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María J. Torrealba Rojas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María José Peña Rojas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Maria N. Da Silva Gomes","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María Otero E.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. María V. Guevara S.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Mariana Jiménez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Mariana Ramírez Alarcón","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Mariangel Acosta","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Mariangel B. Sánchez Velandia","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Mariangela Goncalvez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Mariangeles W. González O.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Mariani González Fariñez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Mariapaula Trujillo Guevara","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Maricarmen Ynfante J.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Maried A. Hernández S","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Marielba Inagas Ochoa","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Marielys Jiménez Calderón","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Marien A. Cazorla Malave","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Maripili Hernández","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Marlins Manzo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Masiel Sinde","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Michel Flores A.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Michela Marone Battista","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Miliyeismar D. Palomino Donaire","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Naomi V. Monterrey Ortiz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Natasha V. Astudillos G.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Nathalie Martinez Tovar","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Nejida S. Abou Ajram CH.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Nicole Delgado Valera","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Nikole Parra Silva","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Norlis D. Camacho Camaripano","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Oleidys A. Porcar P.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Oliveros M. Mariana J.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Oriana Romero V","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Oriani Fernández Mendoza","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Pamela Arenas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Pámela C. Mogollón Benavides","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Paola Carpio Padrón","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Paola Galindo Hernández","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Patricia J. Contreras Rivas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Priscila M. López Parra","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Raylen Olivo Alvarado","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Rosangel Landaeta Kanzler","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Rosangela De Francesco. S","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Rosauri Pérez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Roxana A. López Vegas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Roxibell Villalobos Pérez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Rubi Andrades","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Rubisay Rojas Mejias","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Ruddy Rojas Torres.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sabrina Vera Martinez/","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Saidubi L. Bazardo Bolivar","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sandra P. Hermida Mogollón","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sandra P. Silva A.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sara A. Rivas Clarín","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sara Tandioy Fermín","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sardella Buono Antonella","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sarid L. Cabrera Díaz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sigismondo Bárbara","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Silva Contreras Estefanía","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Simahia De Los A. Molina García","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Siulmary Malave L","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Skarlett Sierra Sosa","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sofía G. Araujo Minervini","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sofia L. Prieto C.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Sophia Palencia Ruiz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Stefani A. Delgado Villalba","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Stefany P. Lopez P.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Steffany A. Manrriquez Landaeta","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Stephanie A Niño Vásquez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Stephanie Rojas Breidenbach","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Tairelys M. Lugo E.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valentina Del V. Arismendi A.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valentina G. Vegas P","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valeria A. Acuña Ostos","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valeria Duno","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valeria La Cruz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valeria N. Diaz D.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valeria N. Díaz D.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valery N. Bracho Díaz","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Valor F. Maribel R.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Vanessa Castañeda Camacho","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Venerich Sanoja Quevedo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Veronica Luces","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Verónica Torin","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Victoria A. Ceballos Pulido","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Victoria Pérez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Victoria Tocuyo Olivo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Wlydelvis B.D","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yamilet M. González G.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yeimar Torres Rosillo","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yeximar A. Donaire Castro","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yolihec Toro Pantoja","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yorgelys Boscan B.","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yosbely Seijas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yosleidi Martinez","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yougle Fuentes Aguiar","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yudexi Vargas","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yulianny C. Aponte Aquino","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yurasky K. Rodríguez Barrios","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yusnelsy C. Sánchez G","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Yvili Velásquez Hernández","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Zabaleta Andrea","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Zaharabig G. González R","clinica":"","tipo":"Graduando"},{"cedula":"","nombre":"Dra. Zenay M. Palma Núñez","clinica":"","tipo":"Graduando"}];
   const PRESET_CLINICS = ['Clínica 1', 'Clínica 2', 'Clínica 3', 'Clínica 4', 'Clínica 5', 'Clínica 6', 'Clínica 7', 'Clínica 8'];
+  const PRESET_PARENTESCOS = ['Mamá', 'Papá', 'Esposo/a', 'Hijo/a', 'Hermano/a'];
 
   const KEYS = {
     CFG: 'tallaje_cfg_v1',
@@ -725,7 +728,7 @@
   };
 
   let state = {
-    activeModule: 'Graduando', // 'Graduando' | 'Familiar'
+    activeModule: 'Graduando',
     tipo: 'Graduando',
     prefijo: 'Dr.',
     parentesco: '',
@@ -814,6 +817,38 @@
     return Array.isArray(data) ? data : [];
   }
 
+  // Combina el padrón oficial + graduandos ya registrados
+  function getAllGraduates() {
+    const roster = getRoster().filter(p => !isFamiliarPerson(p));
+    const gradRecords = getRecords().filter(r => !isFamiliarPerson(r));
+    const map = new Map();
+
+    roster.forEach(p => {
+      const key = String(p.nombre || '').toLowerCase().trim();
+      if (!key) return;
+      map.set(key, {
+        nombre: p.nombre.trim(),
+        cedula: String(p.cedula || '').trim(),
+        clinica: normalizeClinicLabel(p.clinica || p.area || ''),
+        medido: false
+      });
+    });
+
+    gradRecords.forEach(r => {
+      const key = String(r.nombreCompleto || '').toLowerCase().trim();
+      if (!key) return;
+      const prev = map.get(key);
+      map.set(key, {
+        nombre: r.nombreCompleto.trim(),
+        cedula: String(r.cedula || prev?.cedula || '').trim(),
+        clinica: normalizeClinicLabel(r.clinica || prev?.clinica || ''),
+        medido: true
+      });
+    });
+
+    return Array.from(map.values()).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  }
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
@@ -821,7 +856,6 @@
     setTimeout(() => t.classList.remove('show'), 2400);
   }
 
-  // Cambio aislado entre módulo Graduandos y módulo Familiares
   function switchModule(mod, skipReset = false) {
     state.activeModule = mod;
     state.tipo = mod;
@@ -868,7 +902,7 @@
   }
 
   function refreshClinicOptions() {
-    const roster = getRoster().filter(p => !isFamiliarPerson(p));
+    const allGrads = getAllGraduates();
     const records = getRecords().filter(r => !isFamiliarPerson(r));
     const filterSelect = document.getElementById('clinicFilter');
     const datalist = document.getElementById('clinicDatalist');
@@ -881,22 +915,17 @@
     const doneIds = new Set(records.map(r => String(r.cedula).trim()).filter(Boolean));
     const doneNames = new Set(records.map(r => r.nombreCompleto.toLowerCase().trim()));
 
-    roster.forEach(p => {
-      const c = normalizeClinicLabel(p.clinica || p.area || '') || 'Sin clínica asignada';
+    allGrads.forEach(p => {
+      const c = normalizeClinicLabel(p.clinica || '') || 'Sin clínica asignada';
       if (!clinicCounts[c]) clinicCounts[c] = { total: 0, done: 0 };
       clinicCounts[c].total++;
-      const isDone = (p.cedula && doneIds.has(String(p.cedula).trim())) || doneNames.has(String(p.nombre).toLowerCase().trim());
+      const isDone = p.medido || (p.cedula && doneIds.has(String(p.cedula).trim())) || doneNames.has(String(p.nombre).toLowerCase().trim());
       if (isDone) clinicCounts[c].done++;
-    });
-
-    records.forEach(r => {
-      const c = normalizeClinicLabel(r.clinica || '');
-      if (c && !clinicCounts[c]) clinicCounts[c] = { total: 0, done: 0 };
     });
 
     const clinics = Object.keys(clinicCounts).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
 
-    filterSelect.innerHTML = `<option value="">Todas las clínicas / grupos (${roster.length})</option>` +
+    filterSelect.innerHTML = `<option value="">Todas las clínicas / grupos (${allGrads.length})</option>` +
       clinics.map(c => {
         const info = clinicCounts[c];
         const label = info.total > 0 ? `${c} (${info.done}/${info.total} medidos)` : c;
@@ -908,39 +937,107 @@
     datalist.innerHTML = ['Familiar', ...clinics.filter(c => c !== 'Sin clínica asignada' && c !== 'Familiar')]
       .map(c => `<option value="${c}">`).join('');
 
-    // Alimenta el datalist de Graduandos Titulares para el módulo de Familiares
-    graduandosDatalist.innerHTML = roster
-      .map(g => `<option value="${String(g.nombre || '').replace(/"/g, '&quot;')}">`)
+    graduandosDatalist.innerHTML = allGrads
+      .map(g => {
+        const meta = [
+          g.medido ? '✓ Registrado' : 'Padrón',
+          g.clinica || '',
+          g.cedula ? 'CI ' + g.cedula : ''
+        ].filter(Boolean).join(' · ');
+        return `<option value="${g.nombre.replace(/"/g, '&quot;')}">${meta}</option>`;
+      })
       .join('');
   }
 
   function onTitularChange() {
-    const val = document.getElementById('graduandoTitular').value.trim().toLowerCase();
-    if (!val) return;
-    const grad = getRoster().find(p => !isFamiliarPerson(p) && String(p.nombre || '').toLowerCase().trim() === val);
-    if (grad && grad.clinica) {
-      setQuickClinic(normalizeClinicLabel(grad.clinica));
+    const rawVal = document.getElementById('graduandoTitular').value.trim();
+    const hint = document.getElementById('titularStatusHint');
+    if (!rawVal) {
+      hint.style.display = 'none';
+      return;
+    }
+
+    const q = rawVal.toLowerCase();
+    const grad = getAllGraduates().find(g =>
+      g.nombre.toLowerCase().trim() === q ||
+      (g.cedula && g.cedula.toLowerCase() === q)
+    );
+
+    if (grad) {
+      hint.style.display = 'block';
+      if (grad.clinica && grad.clinica !== 'General') {
+        const cli = normalizeClinicLabel(grad.clinica);
+        setQuickClinic(cli);
+        hint.textContent = `✓ Vinculado a ${grad.nombre} · Clínica heredada: ${cli}`;
+      } else {
+        hint.textContent = `✓ Vinculado a ${grad.nombre} (sin clínica asignada aún)`;
+      }
+    } else {
+      hint.style.display = 'none';
     }
   }
 
   function selectParentesco(btn) {
     const val = btn.dataset.val;
+    const otroWrap = document.getElementById('parentescoOtroWrap');
+    const otroInput = document.getElementById('parentescoOtro');
+
     if (state.parentesco === val) {
       state.parentesco = '';
       btn.classList.remove('active');
+      otroWrap.classList.add('hidden');
+      otroInput.value = '';
     } else {
       state.parentesco = val;
       document.querySelectorAll('#parentescoGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.val === val);
       });
+      if (val === 'Otro') {
+        otroWrap.classList.remove('hidden');
+        otroInput.focus();
+      } else {
+        otroWrap.classList.add('hidden');
+        otroInput.value = '';
+      }
     }
   }
 
   function setParentescoValue(val) {
-    state.parentesco = val || '';
-    document.querySelectorAll('#parentescoGroup .seg-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.val === state.parentesco);
-    });
+    const cleanVal = String(val || '').trim();
+    const otroWrap = document.getElementById('parentescoOtroWrap');
+    const otroInput = document.getElementById('parentescoOtro');
+
+    if (!cleanVal) {
+      state.parentesco = '';
+      document.querySelectorAll('#parentescoGroup .seg-btn').forEach(b => b.classList.remove('active'));
+      otroWrap.classList.add('hidden');
+      otroInput.value = '';
+      return;
+    }
+
+    if (PRESET_PARENTESCOS.includes(cleanVal)) {
+      state.parentesco = cleanVal;
+      document.querySelectorAll('#parentescoGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === cleanVal);
+      });
+      otroWrap.classList.add('hidden');
+      otroInput.value = '';
+    } else {
+      state.parentesco = 'Otro';
+      document.querySelectorAll('#parentescoGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === 'Otro');
+      });
+      otroWrap.classList.remove('hidden');
+      otroInput.value = cleanVal === 'Otro' ? '' : cleanVal;
+    }
+  }
+
+  function getEffectiveParentesco() {
+    if (state.parentesco === 'Otro') {
+      const custom = document.getElementById('parentescoOtro').value.trim();
+      return custom || 'Otro';
+    }
+    return state.parentesco || '';
   }
 
   function onClinicFilterChange() {
@@ -960,14 +1057,14 @@
 
     const gradRecords = records.filter(r => !isFamiliarPerson(r));
     const famRecords = records.filter(r => isFamiliarPerson(r));
-    const gradRoster = roster.filter(p => !isFamiliarPerson(p));
+    const allGrads = getAllGraduates();
     const famRoster = roster.filter(p => isFamiliarPerson(p));
 
-    const gradTotal = gradRoster.length > 0 ? gradRoster.length : 285;
+    const gradTotal = allGrads.length > 0 ? allGrads.length : 285;
 
     document.getElementById('tabGradCount').textContent = `${gradRecords.length}/${gradTotal}`;
     document.getElementById('tabFamCount').textContent = `${famRecords.length}`;
-    document.getElementById('rosterCount').textContent = `${gradRoster.length} graduandos`;
+    document.getElementById('rosterCount').textContent = `${allGrads.length} graduandos`;
     document.getElementById('famRosterCount').textContent = `${famRecords.length} medidos` + (famRoster.length ? ` · ${famRoster.length} en padrón` : '');
 
     if (state.activeModule === 'Familiar') {
@@ -1103,7 +1200,6 @@
     return warnings;
   }
 
-  // Buscador exclusivo de GRADUANDOS
   const searchInput = document.getElementById('searchInput');
   const dropdown = document.getElementById('searchDropdown');
 
@@ -1112,13 +1208,13 @@
     const clinicSel = document.getElementById('clinicFilter').value;
     if (!q && !clinicSel) { dropdown.classList.remove('open'); return; }
 
-    const roster = getRoster().filter(p => !isFamiliarPerson(p));
+    const allGrads = getAllGraduates();
     const records = getRecords().filter(r => !isFamiliarPerson(r));
     const doneIds = new Set(records.map(r => String(r.cedula).trim()).filter(Boolean));
     const doneNames = new Set(records.map(r => r.nombreCompleto.toLowerCase().trim()));
 
-    const matches = roster.filter(p => {
-      const pClinic = normalizeClinicLabel(p.clinica || p.area || '') || 'Sin clínica asignada';
+    const matches = allGrads.filter(p => {
+      const pClinic = normalizeClinicLabel(p.clinica || '') || 'Sin clínica asignada';
       if (clinicSel && pClinic !== clinicSel) return false;
       if (!q) return true;
       return String(p.cedula || '').toLowerCase().includes(q) ||
@@ -1129,9 +1225,10 @@
       dropdown.innerHTML = '<div class="dropdown-item"><span>Sin graduandos coincidentes en esa clínica.</span></div>';
     } else {
       dropdown.innerHTML = matches.map(p => {
-        const isDone = (p.cedula && doneIds.has(String(p.cedula).trim())) || doneNames.has(String(p.nombre).toLowerCase().trim());
-        const cLabel = normalizeClinicLabel(p.clinica || p.area || '');
-        return `<div class="dropdown-item" onclick='selectPerson(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
+        const isDone = p.medido || (p.cedula && doneIds.has(String(p.cedula).trim())) || doneNames.has(String(p.nombre).toLowerCase().trim());
+        const cLabel = normalizeClinicLabel(p.clinica || '');
+        const payload = { cedula: p.cedula, nombre: p.nombre, clinica: p.clinica, tipo: 'Graduando' };
+        return `<div class="dropdown-item" onclick='selectPerson(${JSON.stringify(payload).replace(/'/g, "&#39;")})'>
           <div>
             <strong>${p.nombre}</strong>
             <span>${p.cedula ? 'CI: ' + p.cedula + ' · ' : ''}${cLabel || 'Sin clínica'}</span>
@@ -1149,7 +1246,6 @@
     }
   });
 
-  // Buscador exclusivo de FAMILIARES
   const searchFamInput = document.getElementById('searchFamInput');
   const famDropdown = document.getElementById('searchFamDropdown');
 
@@ -1199,7 +1295,8 @@
       if (!q) return true;
       return item.nombre.toLowerCase().includes(q) ||
              item.cedula.toLowerCase().includes(q) ||
-             item.titular.toLowerCase().includes(q);
+             item.titular.toLowerCase().includes(q) ||
+             item.parentesco.toLowerCase().includes(q);
     }).slice(0, 35);
 
     if (matches.length === 0) {
@@ -1272,9 +1369,12 @@
     document.getElementById('nombreCompleto').value = r.nombreCompleto || '';
     document.getElementById('bordado').value = r.bordado || '';
 
+    let cleanObs = String(r.obs || '');
     if (mod === 'Familiar') {
       document.getElementById('graduandoTitular').value = r.graduandoTitular || '';
       setParentescoValue(r.parentesco || '');
+      onTitularChange();
+      cleanObs = cleanObs.replace(/\s*\[[^\]]*(?:De:|Mamá|Papá|Esposo\/a|Hijo\/a|Hermano\/a)[^\]]*\]\s*$/i, '').trim();
     }
 
     state.embroideryTouched = true;
@@ -1282,9 +1382,10 @@
     setSegValue('corte', r.corte || 'Caballero');
     setSegValue('manga', r.manga || 'Larga');
     setSegValue('talla', r.talla || 'M');
-    ['pecho','cintura','espalda','hombro','largoCamisa','largoManga','puno','obs'].forEach(k => {
+    ['pecho','cintura','espalda','hombro','largoCamisa','largoManga','puno'].forEach(k => {
       document.getElementById(k).value = r[k] ?? '';
     });
+    document.getElementById('obs').value = cleanObs;
     validateMeasures();
   }
 
@@ -1292,13 +1393,16 @@
     const isFam = state.activeModule === 'Familiar';
     const keepClinic = !isFam ? document.getElementById('clinicFilter').value : '';
 
-    ['cedula','nombreCompleto','bordado','pecho','cintura','espalda','hombro','largoCamisa','largoManga','puno','obs','graduandoTitular'].forEach(id => {
+    ['cedula','nombreCompleto','bordado','pecho','cintura','espalda','hombro','largoCamisa','largoManga','puno','obs','graduandoTitular','parentescoOtro'].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.value = '';
         el.classList.remove('warn-input');
       }
     });
+
+    const hint = document.getElementById('titularStatusHint');
+    if (hint) hint.style.display = 'none';
 
     setParentescoValue('');
     if (isFam) {
@@ -1327,16 +1431,22 @@
     }
 
     const isFam = state.activeModule === 'Familiar';
+    if (isFam && state.parentesco === 'Otro' && !document.getElementById('parentescoOtro').value.trim()) {
+      alert('Por favor escribe el parentesco en el campo de texto.');
+      document.getElementById('parentescoOtro').focus();
+      return;
+    }
+
     const warnings = validateMeasures();
     const cfg = getCfg();
     const clinicaFinal = clinicaRaw || (isFam ? 'Familiar' : 'General');
 
     const titular = isFam ? document.getElementById('graduandoTitular').value.trim() : '';
-    const parentesco = isFam ? state.parentesco : '';
+    const parentescoFinal = isFam ? getEffectiveParentesco() : '';
     let obsFinal = document.getElementById('obs').value.trim();
 
-    if (isFam && (titular || parentesco)) {
-      const tag = `[${[parentesco, titular ? 'De: ' + titular : ''].filter(Boolean).join(' · ')}]`;
+    if (isFam && (titular || parentescoFinal)) {
+      const tag = `[${[parentescoFinal, titular ? 'De: ' + titular : ''].filter(Boolean).join(' · ')}]`;
       if (!obsFinal.includes(tag)) {
         obsFinal = obsFinal ? `${obsFinal} ${tag}` : tag;
       }
@@ -1365,7 +1475,7 @@
       medidor: cfg.operator || 'Medidor 1',
       timestamp: new Date().toISOString(),
       graduandoTitular: titular,
-      parentesco: parentesco
+      parentesco: parentescoFinal
     };
 
     const records = getRecords();
@@ -1379,7 +1489,8 @@
     else records.unshift(record);
     localStorage.setItem(KEYS.RECORDS, JSON.stringify(records));
 
-    if (!isFam && clinicaRaw) {
+    // Si es Graduando y NO salía en el padrón local, lo agrega automáticamente para que quede disponible
+    if (!isFam) {
       const roster = getRoster();
       const rIdx = roster.findIndex(p =>
         !isFamiliarPerson(p) && (
@@ -1388,9 +1499,17 @@
         )
       );
       if (rIdx >= 0) {
-        roster[rIdx].clinica = clinicaRaw;
-        localStorage.setItem(KEYS.ROSTER, JSON.stringify(roster));
+        if (clinicaRaw) roster[rIdx].clinica = clinicaRaw;
+        if (record.cedula && !roster[rIdx].cedula) roster[rIdx].cedula = record.cedula;
+      } else {
+        roster.push({
+          cedula: record.cedula || '',
+          nombre: record.nombreCompleto,
+          clinica: clinicaRaw || '',
+          tipo: 'Graduando'
+        });
       }
+      localStorage.setItem(KEYS.ROSTER, JSON.stringify(roster));
     }
 
     const queue = getQueue();
@@ -1464,7 +1583,7 @@
     const cfg = getCfg();
     if (!cfg.apiUrl) { alert('Primero guarda la URL del Web App.'); return; }
     try {
-      showToast('Descargando padrón...');
+      showToast('Descargando padrón y graduandos...');
       const res = await fetch(cfg.apiUrl + '?action=padron');
       const data = await res.json();
       if (Array.isArray(data.padron)) {
@@ -1507,6 +1626,7 @@
 
   function openHistory() {
     state.historyFilter = state.activeModule;
+    document.getElementById('historySearchInput').value = '';
     document.querySelectorAll('#historyFilterGroup .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.filter === state.historyFilter);
     });
@@ -1517,25 +1637,34 @@
   function renderHistoryList() {
     const allRecords = getRecords();
     const list = document.getElementById('historyList');
+    const q = (document.getElementById('historySearchInput')?.value || '').trim().toLowerCase();
 
     const indexed = allRecords.map((r, originalIdx) => ({ r, originalIdx }));
     const filtered = indexed.filter(({ r }) => {
-      if (state.historyFilter === 'Graduando') return !isFamiliarPerson(r);
-      if (state.historyFilter === 'Familiar') return isFamiliarPerson(r);
-      return true;
+      if (state.historyFilter === 'Graduando' && isFamiliarPerson(r)) return false;
+      if (state.historyFilter === 'Familiar' && !isFamiliarPerson(r)) return false;
+      if (!q) return true;
+      return String(r.nombreCompleto || '').toLowerCase().includes(q) ||
+             String(r.bordado || '').toLowerCase().includes(q) ||
+             String(r.cedula || '').toLowerCase().includes(q) ||
+             String(r.clinica || '').toLowerCase().includes(q) ||
+             String(r.graduandoTitular || '').toLowerCase().includes(q);
     });
 
     if (filtered.length === 0) {
-      list.innerHTML = '<p style="color:#64748b; font-size:14px;">No hay registros en esta categoría aún.</p>';
+      list.innerHTML = '<p style="color:#64748b; font-size:14px;">No hay registros que coincidan en esta categoría.</p>';
     } else {
       list.innerHTML = filtered.map(({ r, originalIdx }) => {
         const isFam = isFamiliarPerson(r);
         const badgeColor = isFam ? '#7c3aed' : '#2563eb';
+        const extraFam = isFam && (r.parentesco || r.graduandoTitular)
+          ? ` · <i>${[r.parentesco, r.graduandoTitular ? 'De: ' + r.graduandoTitular : ''].filter(Boolean).join(' · ')}</i>`
+          : '';
         return `
           <div class="record-item">
             <div>
               <strong>${r.bordado} <span style="font-weight:700; font-size:11.5px; color:${badgeColor};">(${isFam ? 'Familiar' : 'Graduando'})</span></strong>
-              <small>${r.nombreCompleto} · <b>${r.clinica || ''}</b></small>
+              <small>${r.nombreCompleto} · <b>${r.clinica || ''}</b>${extraFam}</small>
               <small>${r.corte} · Talla <b>${r.talla}</b> · Pecho ${r.pecho || '-'}cm · Cintura ${r.cintura || '-'}cm</small>
             </div>
             <button class="btn-ghost" style="padding:8px 10px;" onclick="editFromHistory(${originalIdx})">Editar</button>
