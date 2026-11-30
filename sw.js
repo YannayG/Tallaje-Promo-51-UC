@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tallaje-promo51-v8';
+const CACHE_NAME = 'tallaje-promo51-v9';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
